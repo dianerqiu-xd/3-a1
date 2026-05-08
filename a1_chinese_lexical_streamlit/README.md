@@ -7,7 +7,7 @@
 - 输入一段中文长文本。
 - 文本规范化：全角转半角、Unicode 规范化、繁体转简体、特殊符号清洗。
 - 中文分词：使用 `jieba` 精确模式展示分词结果。
-- 词频统计：统计高频词并用柱状图展示 Top 5。
+- 词频统计：统计高频词并用页面内置柱状图展示 Top 5。
 - 多算法对比：比较 `jieba` 精确模式、全模式、搜索引擎模式和正向最大匹配。
 - 词性标注：使用 `jieba.posseg`，并按名词、动词、形容词等类别着色。
 
@@ -47,6 +47,8 @@ a1_chinese_lexical_streamlit/streamlit_app.py
 ```
 
 5. 点击 `Deploy`，构建成功后会得到形如 `https://你的应用名.streamlit.app` 的公开 URL。
+
+如果 Cloud 使用了过新的 Python 版本导致第三方库报错，可以在部署页面的 `Advanced settings` 中选择 Python 3.11 或 3.12 后重新部署。
 
 ## 目录结构
 

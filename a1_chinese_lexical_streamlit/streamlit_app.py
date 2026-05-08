@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import html
 
-import altair as alt
-import pandas as pd
 import streamlit as st
 
 from nlp_core import (
@@ -115,9 +113,69 @@ st.markdown(
         color: white;
         font-size: .78rem;
       }
+      .bar-list {
+        display: grid;
+        gap: .62rem;
+        margin-top: .35rem;
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: 5.5rem 1fr 2.5rem;
+        gap: .65rem;
+        align-items: center;
+      }
+      .bar-label {
+        color: var(--ink);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .bar-track {
+        height: 1.35rem;
+        border-radius: 999px;
+        background: #e8eef6;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #0f766e, #f97316);
+      }
+      .bar-value {
+        color: var(--muted);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .simple-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: rgba(255,255,255,.88);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        display: table;
+      }
+      .simple-table th,
+      .simple-table td {
+        border-bottom: 1px solid var(--line);
+        padding: .58rem .65rem;
+        text-align: left;
+        vertical-align: top;
+      }
+      .simple-table th {
+        color: var(--muted);
+        background: #f8fafc;
+        font-size: .86rem;
+      }
+      .simple-table td {
+        color: var(--ink);
+      }
+      .simple-table tr:last-child td {
+        border-bottom: 0;
+      }
       @media (max-width: 760px) {
         .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .app-title { font-size: 1.7rem; }
+        .bar-row { grid-template-columns: 4.5rem 1fr 2rem; }
       }
     </style>
     """,
@@ -153,23 +211,72 @@ def render_pos_html(pos_items: list[dict[str, str]]) -> str:
     return "".join(parts)
 
 
+def render_table(rows: list[dict[str, object]]) -> None:
+    if not rows:
+        st.info("暂无数据。")
+        return
+    headers = list(rows[0].keys())
+    header_html = "".join(f"<th>{html.escape(str(header))}</th>" for header in headers)
+    body_html = ""
+    for row in rows:
+        cells = "".join(f"<td>{html.escape(str(row.get(header, '')))}</td>" for header in headers)
+        body_html += f"<tr>{cells}</tr>"
+    st.markdown(
+        f'<table class="simple-table"><thead><tr>{header_html}</tr></thead><tbody>{body_html}</tbody></table>',
+        unsafe_allow_html=True,
+    )
+
+
 def render_bar_chart(freq_rows: list[dict[str, int | str]]) -> None:
     if not freq_rows:
         st.info("没有可统计的词频。")
         return
-    df = pd.DataFrame(freq_rows)
-    chart = (
-        alt.Chart(df)
-        .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
-        .encode(
-            x=alt.X("词语:N", sort="-y", title="词语"),
-            y=alt.Y("频次:Q", title="频次"),
-            color=alt.Color("词语:N", legend=None, scale=alt.Scale(scheme="tableau10")),
-            tooltip=["词语", "频次"],
+    max_count = max(int(row["频次"]) for row in freq_rows)
+    bars = []
+    for row in freq_rows:
+        word = html.escape(str(row["词语"]))
+        count = int(row["频次"])
+        width = max(8, round(count / max_count * 100))
+        bars.append(
+            f"""
+            <div class="bar-row">
+              <div class="bar-label">{word}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:{width}%"></div></div>
+              <div class="bar-value">{count}</div>
+            </div>
+            """
         )
-        .properties(height=260)
+    st.markdown(
+        f'<div class="text-panel"><div class="bar-list">{"".join(bars)}</div></div>',
+        unsafe_allow_html=True,
     )
-    st.altair_chart(chart, width="stretch")
+
+
+def render_compare_chart(rows: list[dict[str, object]]) -> None:
+    chart_rows: list[dict[str, object]] = []
+    for row in rows:
+        chart_rows.append({"算法": row["算法"], "指标": "词数", "数量": row["词数"]})
+        chart_rows.append({"算法": row["算法"], "指标": "单字词数量", "数量": row["单字词数量"]})
+
+    max_count = max(int(row["数量"]) for row in chart_rows) if chart_rows else 1
+    bars = []
+    for row in chart_rows:
+        label = html.escape(f"{row['算法']} - {row['指标']}")
+        count = int(row["数量"])
+        width = max(5, round(count / max_count * 100))
+        bars.append(
+            f"""
+            <div class="bar-row">
+              <div class="bar-label">{label}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:{width}%"></div></div>
+              <div class="bar-value">{count}</div>
+            </div>
+            """
+        )
+    st.markdown(
+        f'<div class="text-panel"><div class="bar-list">{"".join(bars)}</div></div>',
+        unsafe_allow_html=True,
+    )
 
 
 st.markdown('<h1 class="app-title">多面手中文词法分析 Web 应用</h1>', unsafe_allow_html=True)
@@ -183,10 +290,10 @@ if "input_text" not in st.session_state:
 
 button_col1, button_col2, button_col3 = st.columns([1, 1, 4])
 with button_col1:
-    if st.button("课堂示例", width="stretch"):
+    if st.button("课堂示例", use_container_width=True):
         st.session_state.input_text = SAMPLE_TEXT
 with button_col2:
-    if st.button("歧义示例", width="stretch"):
+    if st.button("歧义示例", use_container_width=True):
         st.session_state.input_text = AMBIGUOUS_TEXT
 
 text = st.text_area(
@@ -226,7 +333,7 @@ with tab2:
             f'<div class="text-panel">{" ".join(html.escape(token) for token in accurate_tokens)}</div>',
             unsafe_allow_html=True,
         )
-        st.dataframe(pd.DataFrame(count_words(accurate_tokens, top_n=12)), width="stretch", hide_index=True)
+        render_table(count_words(accurate_tokens, top_n=12))
     with right:
         st.subheader("高频词 Top 5")
         render_bar_chart(count_words(accurate_tokens, top_n=5))
@@ -234,27 +341,8 @@ with tab2:
 with tab3:
     st.subheader("多种分词算法效果对比")
     compare_rows = [summarize_tokens(name, tokens) for name, tokens in segments.items()]
-    st.dataframe(pd.DataFrame(compare_rows), width="stretch", hide_index=True)
-    chart_df = pd.DataFrame(
-        {
-            "算法": name,
-            "词数": len(tokens),
-            "单字词数量": sum(1 for token in tokens if len(token) == 1),
-        }
-        for name, tokens in segments.items()
-    ).melt("算法", var_name="指标", value_name="数量")
-    compare_chart = (
-        alt.Chart(chart_df)
-        .mark_bar()
-        .encode(
-            x=alt.X("算法:N", title=None),
-            y=alt.Y("数量:Q", title="数量"),
-            color=alt.Color("指标:N", scale=alt.Scale(range=["#0f766e", "#f97316"])),
-            tooltip=["算法", "指标", "数量"],
-        )
-        .properties(height=280)
-    )
-    st.altair_chart(compare_chart, width="stretch")
+    render_table(compare_rows)
+    render_compare_chart(compare_rows)
 
 with tab4:
     st.subheader("词性标注高亮")
@@ -264,4 +352,4 @@ with tab4:
         for group, config in POS_GROUPS.items()
     )
     st.markdown(legend, unsafe_allow_html=True)
-    st.dataframe(pd.DataFrame(pos_items), width="stretch", hide_index=True)
+    render_table(pos_items)
