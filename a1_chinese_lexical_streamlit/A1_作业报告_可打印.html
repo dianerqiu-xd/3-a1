@@ -58,7 +58,7 @@
   <h2>一、完整 Vibe Coding Prompt 交互记录</h2>
   <h3>Prompt 1：生成基础 Web 应用</h3>
   <p>我是一名学习 NLP 的学生。请用 Python 和 Streamlit 帮我写一个 Web 应用，包含以下功能：页面上方有一个输入框，允许输入一段中文长文本；下方展示文本规范化结果、中文分词和词频可视化、词性标注。要求代码结构清晰，能上传到 GitHub，并能在 Streamlit Community Cloud 部署后获得 URL。</p>
-  <p><strong>AI 输出与修改：</strong>使用 <code>streamlit</code> 搭建页面，使用 <code>jieba</code> 完成分词和词性标注，使用 <code>opencc-python-reimplemented</code> 完成繁体转简体，并用 <code>altair</code> 绘制词频柱状图。核心算法拆分到 <code>nlp_core.py</code>，页面入口保存在 <code>streamlit_app.py</code>。</p>
+  <p><strong>AI 输出与修改：</strong>使用 <code>streamlit</code> 搭建页面，使用 <code>jieba</code> 完成分词和词性标注，使用 <code>opencc-python-reimplemented</code> 完成繁体转简体，并用页面内置 HTML/CSS 柱状图展示词频。核心算法拆分到 <code>nlp_core.py</code>，页面入口保存在 <code>streamlit_app.py</code>。</p>
 
   <h3>Prompt 2：升级 UI</h3>
   <p>请把页面 UI 做得更炫酷一些，但仍然适合课堂展示。页面需要有指标卡片、标签页、清晰的颜色规则，并且移动端也能正常显示。</p>

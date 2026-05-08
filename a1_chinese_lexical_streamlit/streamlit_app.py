@@ -33,63 +33,128 @@ st.markdown(
     """
     <style>
       :root {
-        --ink: #172033;
-        --muted: #607087;
-        --line: #dbe3ef;
+        --ink: #132033;
+        --muted: #5d6f86;
+        --line: #d7e2ee;
         --panel: #ffffff;
-        --paper: #f6f8fb;
+        --paper: #eef6f7;
+        --brand: #0f766e;
+        --accent: #f97316;
       }
       .stApp {
-        background:
-          linear-gradient(120deg, rgba(45, 212, 191, .12), transparent 34%),
-          linear-gradient(240deg, rgba(245, 158, 11, .10), transparent 32%),
-          var(--paper);
+        background: linear-gradient(180deg, #e7f5f4 0%, #f7f9fc 42%, #f7f9fc 100%) !important;
+        color: var(--ink) !important;
       }
       .main .block-container {
-        padding-top: 1.5rem;
+        padding-top: 1.25rem;
         max-width: 1280px;
       }
+      .hero-panel {
+        border: 1px solid var(--line);
+        border-left: 7px solid var(--brand);
+        background: rgba(255, 255, 255, .94);
+        border-radius: 8px;
+        padding: 1.25rem 1.35rem 1.15rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, .07);
+      }
+      .hero-kicker {
+        color: var(--brand);
+        font-size: .82rem;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        margin-bottom: .35rem;
+      }
       .app-title {
-        color: var(--ink);
-        font-size: 2.25rem;
+        color: var(--ink) !important;
+        font-size: 2.15rem;
         font-weight: 800;
         line-height: 1.12;
-        margin: 0 0 .25rem 0;
+        margin: 0 0 .45rem 0;
       }
       .app-subtitle {
-        color: var(--muted);
+        color: var(--muted) !important;
         font-size: 1rem;
-        margin-bottom: 1.1rem;
+        margin: 0;
+      }
+      h1, h2, h3, h4, h5, h6, p, label, span, div {
+        color: inherit;
+      }
+      div[data-testid="stTextArea"] label,
+      div[data-testid="stTextInput"] label {
+        color: var(--ink) !important;
+        font-weight: 700 !important;
+      }
+      div[data-testid="stTextArea"] textarea {
+        background: #ffffff !important;
+        color: var(--ink) !important;
+        border: 1px solid var(--line) !important;
+        border-radius: 8px !important;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, .04) !important;
+        line-height: 1.75 !important;
+      }
+      div[data-testid="stTextArea"] textarea:focus {
+        border-color: var(--brand) !important;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, .16) !important;
+      }
+      div[data-testid="stButton"] button {
+        background: #ffffff !important;
+        color: var(--ink) !important;
+        border: 1px solid #bdcad8 !important;
+        border-radius: 8px !important;
+        font-weight: 800 !important;
+        min-height: 2.75rem;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, .06) !important;
+      }
+      div[data-testid="stButton"] button:hover {
+        border-color: var(--brand) !important;
+        color: var(--brand) !important;
+        background: #f8fffd !important;
+      }
+      button[data-baseweb="tab"] {
+        color: var(--muted) !important;
+        font-weight: 800 !important;
+      }
+      button[data-baseweb="tab"][aria-selected="true"] {
+        color: var(--brand) !important;
+      }
+      div[data-testid="stMarkdownContainer"] p,
+      div[data-testid="stMarkdownContainer"] li {
+        color: var(--ink);
       }
       .metric-strip {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: .75rem;
-        margin: .6rem 0 1rem;
+        margin: 1rem 0 1.15rem;
       }
       .metric-card {
         border: 1px solid var(--line);
-        background: rgba(255,255,255,.84);
+        background: #ffffff;
         border-radius: 8px;
-        padding: .7rem .85rem;
+        padding: .78rem .9rem;
+        box-shadow: 0 5px 16px rgba(15, 23, 42, .045);
       }
       .metric-card small {
-        color: var(--muted);
+        color: var(--muted) !important;
+        font-weight: 700;
       }
       .metric-card strong {
-        color: var(--ink);
+        color: var(--ink) !important;
         display: block;
         font-size: 1.35rem;
       }
       .text-panel {
         border: 1px solid var(--line);
-        background: rgba(255,255,255,.88);
+        background: #ffffff;
         border-radius: 8px;
         padding: .85rem;
         min-height: 112px;
         line-height: 1.9;
-        color: var(--ink);
+        color: var(--ink) !important;
         word-break: break-word;
+        box-shadow: 0 5px 16px rgba(15, 23, 42, .04);
       }
       .tag-token {
         display: inline-flex;
@@ -102,7 +167,7 @@ st.markdown(
         background: color-mix(in srgb, var(--tag-color) 14%, white);
       }
       .tag-token small {
-        color: var(--tag-color);
+        color: var(--tag-color) !important;
         font-weight: 700;
       }
       .legend-chip {
@@ -138,10 +203,10 @@ st.markdown(
       .bar-fill {
         height: 100%;
         border-radius: inherit;
-        background: linear-gradient(90deg, #0f766e, #f97316);
+        background: linear-gradient(90deg, var(--brand), var(--accent));
       }
       .bar-value {
-        color: var(--muted);
+        color: var(--muted) !important;
         text-align: right;
         font-variant-numeric: tabular-nums;
       }
@@ -162,12 +227,12 @@ st.markdown(
         vertical-align: top;
       }
       .simple-table th {
-        color: var(--muted);
+        color: var(--muted) !important;
         background: #f8fafc;
         font-size: .86rem;
       }
       .simple-table td {
-        color: var(--ink);
+        color: var(--ink) !important;
       }
       .simple-table tr:last-child td {
         border-bottom: 0;
@@ -175,6 +240,7 @@ st.markdown(
       @media (max-width: 760px) {
         .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .app-title { font-size: 1.7rem; }
+        .hero-panel { padding: 1rem; }
         .bar-row { grid-template-columns: 4.5rem 1fr 2rem; }
       }
     </style>
@@ -279,9 +345,14 @@ def render_compare_chart(rows: list[dict[str, object]]) -> None:
     )
 
 
-st.markdown('<h1 class="app-title">多面手中文词法分析 Web 应用</h1>', unsafe_allow_html=True)
 st.markdown(
-    '<div class="app-subtitle">把文本规范化、中文分词、词频统计与词性标注串联起来，直观看见计算机如何拆解中文。</div>',
+    """
+    <section class="hero-panel">
+      <div class="hero-kicker">A1 NLP Interactive Lab</div>
+      <h1 class="app-title">多面手中文词法分析 Web 应用</h1>
+      <p class="app-subtitle">把文本规范化、中文分词、词频统计与词性标注串联起来，直观看见计算机如何拆解中文。</p>
+    </section>
+    """,
     unsafe_allow_html=True,
 )
 
